@@ -8,16 +8,17 @@ class Field:
         return str(self.value)
 
 class Name(Field):
-    def name_contact(self, name: str):
-            self.name = name
-                
+    pass               
 
 class Phone(Field):
     def __init__(self, value):
-            if len(value) < 10:
-                raise Exception("Incorrect format of phone-number")
-            else:
-                return  self.value
+        if not value.isdigit():
+            raise ValueError("Phone must contain only digits")
+        if len(value) != 10:
+            raise Exception("Incorrect format of phone-number")
+        else:
+            return super().__init__(value)
+        
    
             
 class Record:
@@ -25,30 +26,24 @@ class Record:
         self.name = Name(name)
         self.phones = []
 
-
-    # реалізація класу
-    def add_phone(self, phone):
+    def add_phone(self, phone:Phone):
         self.phones.append(phone)
 
-    def remove_phone(self, phone):
-         self.phones.remove(phone)
+    def remove_phone(self, phone:Phone):
+        self.phones.remove(phone)
 
-    def edit_phone(self, old_phone, new_phone):
+    def edit_phone(self, old_phone:Phone, new_phone:Phone):
         if old_phone in self.phones:
             index = self.phones.index(old_phone) 
             self.phones[index] = new_phone
         else:
             raise ValueError(f"Phone {old_phone} not found")
     
-    def find_phone(self, phone_value):
+    def find_phone(self, phone_value:Phone):
         return next((phone for phone in self.phones if phone == phone_value), None)
      
-
-
-
     def __str__(self):
-        return f"Contact name: {self.name.value}, phones: {'; '.join(phone for phone in self.phones)}"
-     
+        return f"Contact name: {self.name.value}, phones: {'; '.join(str(phone) for phone in self.phones)}"    
 
 class AddressBook(UserDict):
     # реалізація класу
