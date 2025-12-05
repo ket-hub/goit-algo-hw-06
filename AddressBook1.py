@@ -15,9 +15,9 @@ class Phone(Field):
         if not value.isdigit():
             raise ValueError("Phone must contain only digits")
         if len(value) != 10:
-            raise Exception("Incorrect format of phone-number")
+            raise ValueError("Incorrect format of phone-number")
         else:
-            return super().__init__(value)
+            super().__init__(value)
         
    
             
@@ -26,39 +26,45 @@ class Record:
         self.name = Name(name)
         self.phones = []
 
-    def add_phone(self, phone:Phone):
-        self.phones.append(phone)
+    def add_phone(self, phone):
+        self.phones.append(Phone(phone))
 
-    def remove_phone(self, phone:Phone):
-        self.phones.remove(phone)
-
-    def edit_phone(self, old_phone:Phone, new_phone:Phone):
-        if old_phone in self.phones:
-            index = self.phones.index(old_phone) 
-            self.phones[index] = new_phone
+    def remove_phone(self, phone):
+        phone_object = self.find_phone(phone)
+        if phone_object in self.phones:
+            self.phones.remove(phone_object)
         else:
-            raise ValueError(f"Phone {old_phone} not found")
-    
-    def find_phone(self, phone_value:Phone):
-        return next((phone for phone in self.phones if phone == phone_value), None)
-     
+            raise ValueError(f"Phone {phone} not found")
+
+    def edit_phone(self, old_phone, new_phone):
+        phone_object = self.find_phone(old_phone)
+        if phone_object in self.phones:
+            index = self.phones.index(phone_object)
+            self.phones[index] = Phone(new_phone)
+        else:
+            raise ValueError(f"Phone {phone} not found")
+
+    def find_phone(self, phone_value):
+        return next((phone_object for phone_object in self.phones if phone_object.value == phone_value), None)
+
     def __str__(self):
-        return f"Contact name: {self.name.value}, phones: {'; '.join(str(phone) for phone in self.phones)}"    
+        return f"Contact name: {self.name.value}, phones: {'; '.join(str(phone) for phone in self.phones)}"
+
 
 class AddressBook(UserDict):
-    # реалізація класу
     def add_record(self, record):
         self.data[record.name.value] = record
 
-    def find(self, name:str):
-        return self.data.get(name)      
+    def find(self, name: str):
+        return self.data.get(name)
 
     def delete(self, name):
-        self.data.pop(name)
+        self.data.pop(name, None)
 
     def __str__(self):
-        contacts = [f"{name}: {Record}" for name, record in self.data.items()]
+        contacts = [str(record) for record in self.data.values()]
         return "Addressbook:\n" + "\n".join(contacts)
+
 
 
 
